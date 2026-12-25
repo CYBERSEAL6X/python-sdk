@@ -1,11 +1,17 @@
 # Security Policy
 
+CyberSeal6x treats API credentials, prompt content, scan metadata, and vulnerability reports as sensitive security information.
+
 ## Supported Versions
 
 | Version | Supported          |
 | ------- | ------------------ |
-| 1.0.x   | :white_check_mark: |
+| 1.1.x   | :white_check_mark: |
+| 1.0.x   | :white_check_mark:* |
 | < 1.0   | :x:                |
+
+*Legacy 1.0.x support is limited by compatibility; version 1.1.0+ is
+recommended for current API response mappings and key formats.
 
 ## Reporting a Vulnerability
 
@@ -23,8 +29,8 @@ Please include:
 
 ### Response Time
 
-- **Initial response:** Within 24 hours
-- **Status update:** Within 72 hours
+- **Initial acknowledgement:** Target within 24 hours
+- **Status update:** Target within 72 hours
 - **Fix timeline:** Depends on severity
   - Critical: 24-48 hours
   - High: 1 week
