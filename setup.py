@@ -16,7 +16,7 @@ setup(
     version="1.1.0",
     author="CyberSeal6x",
     author_email="security@cyberseal6x.com",
-    description="Official Python SDK for CyberSeal6x Prompt Security API",
+    description="Official typed Python SDK for the CyberSeal6x prompt-security API",
     long_description=long_description,
     long_description_content_type="text/markdown",
     url="https://cyberseal6x.com",

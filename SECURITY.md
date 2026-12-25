@@ -78,9 +78,8 @@ When using this SDK:
 
 ## Bug Bounty
 
-We don't currently have a formal bug bounty program, but we appreciate responsible disclosure and may provide:
-- Public recognition
-- Swag/merchandise
-- References/recommendations
+We do not currently operate a formal bug bounty or compensation program.
+Responsible disclosure is appreciated. Recognition is considered separately
+and only when it is appropriate, accurate, and requested.
 
 Thank you for helping keep CyberSeal6x secure! 🔒

@@ -3,7 +3,7 @@
 
 # CyberSeal6x Python SDK
 
-**Production-grade prompt security for AI systems**
+**Prompt security infrastructure for Python and AI applications**
 
 [![PyPI](https://img.shields.io/pypi/v/cyberseal6x.svg)](https://pypi.org/project/cyberseal6x/)
 [![Python](https://img.shields.io/pypi/pyversions/cyberseal6x.svg)](https://pypi.org/project/cyberseal6x/)

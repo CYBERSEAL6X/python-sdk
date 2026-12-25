@@ -39,8 +39,19 @@ def authorize_agent_input(client: CyberSeal, text: str) -> dict:
             "reason": "SECURITY_SERVICE_ERROR",
         }
 
+    if result.recommendation == "BLOCK":
+        decision = "DENY"
+        reason = "BLOCKED_BY_SECURITY_POLICY"
+    elif result.recommendation == "CAUTION":
+        decision = "REVIEW"
+        reason = "HUMAN_REVIEW_REQUIRED"
+    else:
+        decision = "ALLOW"
+        reason = "NO_SECURITY_BLOCK"
+
     return {
-        "decision": "DENY" if result.recommendation == "BLOCK" else "ALLOW",
+        "decision": decision,
+        "reason": reason,
         "scan_id": result.scan_id,
         "risk_score": result.risk_score,
         "recommendation": result.recommendation,
