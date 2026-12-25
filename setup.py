@@ -13,10 +13,10 @@ long_description = (this_directory / "README.md").read_text(encoding="utf-8")
 
 setup(
     name="cyberseal6x",
-    version="1.1.0",
+    version="1.1.1",
     author="CyberSeal6x",
     author_email="security@cyberseal6x.com",
-    description="Official typed Python SDK for the CyberSeal6x prompt-security API",
+    description="Official Python SDK for the CyberSeal6x prompt-security API",
     long_description=long_description,
     long_description_content_type="text/markdown",
     url="https://cyberseal6x.com",
@@ -37,7 +37,6 @@ setup(
         "Programming Language :: Python :: 3.11",
         "Programming Language :: Python :: 3.12",
         "Operating System :: OS Independent",
-        "Typing :: Typed",
     ],
     python_requires=">=3.8",
     keywords=[

@@ -16,7 +16,7 @@ Basic usage:
 Full documentation: https://cyberseal6x.com/tools/sdk-docs
 """
 
-__version__ = "1.1.0"
+__version__ = "1.1.1"
 __author__ = "CyberSeal6x"
 __license__ = "MIT"
 

@@ -1,5 +1,5 @@
 <div align="center">
-  <img src="assets/cyberseal6x.png" alt="CyberSeal6x" width="240">
+  <img src="https://raw.githubusercontent.com/CYBERSEAL6X/python-sdk/3aa0d6d/assets/cyberseal6x.png" alt="CyberSeal6x" width="240">
 
 # CyberSeal6x Python SDK
 
@@ -7,21 +7,20 @@
 
 [![PyPI](https://img.shields.io/pypi/v/cyberseal6x.svg)](https://pypi.org/project/cyberseal6x/)
 [![Python](https://img.shields.io/pypi/pyversions/cyberseal6x.svg)](https://pypi.org/project/cyberseal6x/)
-[![License](https://img.shields.io/pypi/l/cyberseal6x.svg)](LICENSE)
-[![Tests](https://img.shields.io/badge/tests-36%20passing-2ea44f.svg)](tests/)
+[![License](https://img.shields.io/badge/license-MIT-blue.svg)](https://github.com/CYBERSEAL6X/python-sdk/blob/main/LICENSE)
 
 [Documentation](https://cyberseal6x.com/tools/sdk-docs) ·
 [API Reference](https://cyberseal6x.com/tools/api-docs) ·
 [CyberSeal6x](https://cyberseal6x.com) ·
-[Security Policy](SECURITY.md)
+[Security Policy](https://github.com/CYBERSEAL6X/python-sdk/blob/main/SECURITY.md)
 
 </div>
 
-CyberSeal6x is a typed Python client for AI prompt-security workflows. It provides a stable interface for synchronous and asynchronous scans, batch analysis, usage visibility, and environment-aware error handling.
+CyberSeal6x is a Python client for the CyberSeal6x prompt security API. It supports synchronous and asynchronous scans, batch analysis, and account activity.
 
 Use it as a security decision layer, not as an assertion that input is safe. All recommendations should be evaluated against your application's threat model and policy.
 
-> **Release status:** SDK `1.1.0` is source-ready and published as a GitHub release. PyPI `1.0.0` remains the currently indexed package until `1.1.0` is uploaded.
+> Version `1.0.0` on PyPI does not support current `cs6x_` keys or current single-scan responses. Install version `1.1.0` or later.
 
 ---
 
@@ -32,7 +31,7 @@ Use it as a security decision layer, not as an assertion that input is safe. All
 | Synchronous and asynchronous clients | Integrate with scripts, services, workers, FastAPI, and asyncio applications |
 | Multi-layer scan metadata | Inspect rule, ML, and vector-search status instead of treating every response as equivalent |
 | Batch scanning | Submit and poll up to 10,000 prompts |
-| Typed models and exceptions | Fail deterministically and preserve API scan IDs for support |
+| Models and exceptions | Work with scan results and retain available API scan IDs for support |
 | Environment awareness | Access development-only audio and route capabilities only when supported |
 | Operational safeguards | Explicit retry behavior, polling deadlines, AMMO visibility, and sensitive-key guidance |
 
@@ -40,19 +39,19 @@ Use it as a security decision layer, not as an assertion that input is safe. All
 
 ## Installation
 
-### From project source
-
-```powershell
-python -m pip install -e ".\python-sdk"
-```
-
-### PyPI, when 1.1.0 is indexed
+### From PyPI
 
 ```shell
 python -m pip install "cyberseal6x>=1.1.0"
 ```
 
-Python 3.8 or newer is supported. The core dependency is `httpx`.
+### From a checkout of this repository
+
+```powershell
+python -m pip install -e .
+```
+
+The package requires Python 3.8 or newer and depends on `httpx`.
 
 ---
 
@@ -67,6 +66,7 @@ $env:CYBERSEAL6X_BASE_URL = "https://your-environment.example"
 ```
 
 `CYBERSEAL6X_BASE_URL` is the origin only. Do not append `/api/v1`.
+If omitted from the client constructor, the default is `https://cyberseal6x.com`.
 
 ---
 
@@ -102,11 +102,16 @@ if result.recommendation == "BLOCK":
     reject_request()
 elif result.recommendation == "CAUTION":
     require_human_review()
-else:
+elif result.recommendation == "ALLOW":
     continue_with_application_policy()
+else:
+    require_human_review()
 ```
 
-`ALLOW` and low risk scores are not guarantees of safety. Apply additional controls for authentication, authorization, rate limits, data handling, and downstream tool execution.
+For current single-scan responses, the SDK maps the server's `blocked` value to
+`BLOCK` or `ALLOW`; other response formats may return additional recommendations.
+`ALLOW` and low risk scores are not guarantees of safety. Apply additional controls
+for authentication, authorization, rate limits, data handling, and downstream tool execution.
 
 ---
 
@@ -136,9 +141,14 @@ asyncio.run(main())
 ## Batch jobs
 
 ```python
+import os
+
 from cyberseal6x import CyberSeal
 
-with CyberSeal(api_key=os.environ["CYBERSEAL6X_API_KEY"]) as client:
+with CyberSeal(
+    api_key=os.environ["CYBERSEAL6X_API_KEY"],
+    base_url=os.environ["CYBERSEAL6X_BASE_URL"],
+) as client:
     job = client.scan_batch([
         {"id": "item-1", "text": "First input"},
         {"id": "item-2", "text": "Second input"},
@@ -146,11 +156,19 @@ with CyberSeal(api_key=os.environ["CYBERSEAL6X_API_KEY"]) as client:
 
     job = client.wait_for_batch(job.batch_id, poll_interval=5, timeout=300)
 
-    page = client.get_batch_results(job.batch_id, limit=100, offset=0)
-    for item in page.results:
-        print(item["id"], item["risk_score"])
+    print("Status:", job.status, "Failed items:", job.failed)
+    if job.status in ("completed", "failed"):
+        offset = 0
+        while True:
+            page = client.get_batch_results(job.batch_id, limit=100, offset=offset)
+            for item in page.results:
+                print(item["id"], item["risk_score"])
+            if not page.pagination or not page.pagination["has_more"]:
+                break
+            offset += len(page.results)
 ```
 
+- A failed job may have partial results; polling can raise `TimeoutError`.
 - Maximum submission: 10,000 items
 - Maximum single item: 10,000 characters for single scans
 - Batch items are limited to 10,000 UTF-16 code units
@@ -238,17 +256,17 @@ The SDK is suitable for agent runtimes that require machine-readable security de
 - Treat degraded or unavailable layers according to fail-open or fail-closed policy
 - Never expose credentials in prompts, traces, memory, or browser code
 
-See [docs/AGENT_INTEGRATION.md](docs/AGENT_INTEGRATION.md) for implementation guidance.
+See the [agent integration guide](https://github.com/CYBERSEAL6X/python-sdk/blob/main/docs/AGENT_INTEGRATION.md) for implementation guidance.
 
 ---
 
 ## Testing
 
+From a checkout of this repository:
+
 ```powershell
-python -m pip install -e ".\python-sdk[dev]"
-python -m pytest python-sdk\tests -q
-python -m build
-python -m twine check dist\*
+python -m pip install -e ".[dev]"
+python -m pytest tests -q
 ```
 
 The package test suite covers synchronous and asynchronous clients, batch polling, response mapping, error handling, API key validation, and audio input constraints.
@@ -257,7 +275,7 @@ The package test suite covers synchronous and asynchronous clients, batch pollin
 
 ## Security
 
-Report vulnerabilities privately through [SECURITY.md](SECURITY.md), not through public issues.
+Report vulnerabilities privately through the [security policy](https://github.com/CYBERSEAL6X/python-sdk/blob/main/SECURITY.md), not through public issues.
 
 Security-sensitive operations should use server-side credentials, HTTPS, least-privilege API scopes, bounded input size, rate limiting, secure logging, and explicit downstream authorization.
 
@@ -270,7 +288,7 @@ Security-sensitive operations should use server-side credentials, HTTPS, least-p
 - [Dashboard](https://cyberseal6x.com/dashboard)
 - [PyPI package](https://pypi.org/project/cyberseal6x/)
 - [GitHub repository](https://github.com/CYBERSEAL6X/python-sdk)
-- [Security policy](SECURITY.md)
-- [Contributing guide](CONTRIBUTING.md)
+- [Security policy](https://github.com/CYBERSEAL6X/python-sdk/blob/main/SECURITY.md)
+- [Contributing guide](https://github.com/CYBERSEAL6X/python-sdk/blob/main/CONTRIBUTING.md)
 
-Licensed under the [MIT License](LICENSE).
+Licensed under the [MIT License](https://github.com/CYBERSEAL6X/python-sdk/blob/main/LICENSE).

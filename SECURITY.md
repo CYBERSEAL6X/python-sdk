@@ -48,7 +48,7 @@ When using this SDK:
    
    # ✅ DO
    import os
-   client = CyberSeal(api_key=os.getenv("CYBERSEAL_API_KEY"))
+   client = CyberSeal(api_key=os.environ["CYBERSEAL6X_API_KEY"])
    ```
 
 2. **Use HTTPS only**

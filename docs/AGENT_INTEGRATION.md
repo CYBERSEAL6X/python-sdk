@@ -18,7 +18,7 @@ workflows, and tool-enabled applications.
 | Result | Recommended action |
 | --- | --- |
 | `BLOCK` | Reject immediately and do not execute tools |
-| `CAUTION` | Require human approval or a restricted execution mode |
+| `CAUTION` or an unknown recommendation | Require human approval or deny |
 | `ALLOW` | Continue only under normal application authorization |
 | Degraded layer | Apply the environment's fail-open or fail-closed policy |
 | API error | Do not assume safety; fail according to service criticality |
@@ -42,7 +42,7 @@ def authorize_agent_input(client: CyberSeal, text: str) -> dict:
     if result.recommendation == "BLOCK":
         decision = "DENY"
         reason = "BLOCKED_BY_SECURITY_POLICY"
-    elif result.recommendation == "CAUTION":
+    elif result.recommendation != "ALLOW":
         decision = "REVIEW"
         reason = "HUMAN_REVIEW_REQUIRED"
     else:
@@ -58,6 +58,11 @@ def authorize_agent_input(client: CyberSeal, text: str) -> dict:
         "layer_status": result.metadata.get("layers", {}),
     }
 ```
+
+For current single-scan responses, the SDK maps the server's `blocked` field to
+`BLOCK` or `ALLOW`. This example leaves handling degraded layers and other
+network or validation exceptions to the calling application; it must apply its
+own fail-closed policy before treating a result as authorization.
 
 ## Operational requirements
 

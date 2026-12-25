@@ -2,16 +2,15 @@
 
 Version 1.0.0 of the [PyPI package](https://pypi.org/project/cyberseal6x/)
 does not support current `cs6x_` keys or the current single-scan response.
-These instructions describe the project-source version 1.1.0.
+These instructions describe version 1.1.0 and later.
 To run tests without an account or paid scans, see the local test instructions
-in the [README](README.md#test-locally-without-an-account).
+in the [README](README.md#testing).
 
-1. Once version 1.1.0 or later is available on PyPI, install with
-   `python -m pip install "cyberseal6x>=1.1.0"`. Alternatively, with the
-   project source available, install from the project root:
+1. Install with `python -m pip install "cyberseal6x>=1.1.0"`. Alternatively,
+   from a checkout of this repository:
 
-   ```shell
-   python -m pip install ./python-sdk
+   ```powershell
+   python -m pip install -e .
    ```
 
 2. Sign in to the dashboard of your intended environment and create an API key
