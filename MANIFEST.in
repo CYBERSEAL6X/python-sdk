@@ -1,0 +1,8 @@
+include README.md
+include LICENSE
+include pyproject.toml
+include setup.py
+recursive-include cyberseal6x *.py
+recursive-include examples *.py
+exclude tests/*
+exclude .github/*
